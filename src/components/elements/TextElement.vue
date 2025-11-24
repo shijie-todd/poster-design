@@ -2,6 +2,7 @@
 import { computed, ref, nextTick } from 'vue'
 import type { TextElement } from '../../types/poster'
 import { replaceTemplateVariables } from '../../utils/templateVariable'
+import { usePosterStore } from '../../composables/usePosterStore'
 
 interface Props {
   element: TextElement
@@ -14,9 +15,20 @@ const props = withDefaults(defineProps<Props>(), {
   data: () => ({})
 })
 
+const store = usePosterStore()
+
 const emit = defineEmits<{
   update: [content: string]
 }>()
+
+// 计算字体家族：如果为 'inherit'，则使用全局字体配置
+const computedFontFamily = computed(() => {
+  const fontFamily = props.element.styles.fontFamily
+  if (fontFamily === 'inherit' || !fontFamily) {
+    return store.canvasConfig.value.defaultFontFamily || 'Arial, sans-serif'
+  }
+  return fontFamily
+})
 
 const textStyle = computed(() => ({
   width: '100%',
@@ -26,7 +38,8 @@ const textStyle = computed(() => ({
   fontWeight: props.element.styles.fontWeight || 'normal',
   textAlign: props.element.styles.textAlign || 'left',
   lineHeight: props.element.styles.lineHeight || 1.5,
-  fontFamily: props.element.styles.fontFamily || 'Arial, sans-serif',
+  fontFamily: computedFontFamily.value,
+  textDecoration: props.element.styles.textDecoration || 'none',
   padding: '8px',
   boxSizing: 'border-box',
   border: 'none',

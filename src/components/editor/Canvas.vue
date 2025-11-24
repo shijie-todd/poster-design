@@ -5,6 +5,7 @@ import ImageElement from '../elements/ImageElement.vue'
 import TextElement from '../elements/TextElement.vue'
 import TableElement from '../elements/TableElement.vue'
 import RectangleElement from '../elements/RectangleElement.vue'
+import ChartElement from '../elements/ChartElement.vue'
 import { usePosterStore } from '../../composables/usePosterStore'
 import { ElementType } from '../../types/poster'
 import type { PosterElement } from '../../types/poster'
@@ -76,6 +77,8 @@ function getElementComponent(type: ElementType) {
       return TableElement
     case ElementType.RECTANGLE:
       return RectangleElement
+    case ElementType.CHART:
+      return ChartElement
     default:
       return null
   }

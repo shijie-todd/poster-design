@@ -18,6 +18,8 @@ function getElementInfo(element: PosterElement) {
       return { icon: 'Grid', name: '表格', color: '#e6a23c' }
     case ElementType.RECTANGLE:
       return { icon: 'Box', name: '矩形', color: '#f56c6c' }
+    case ElementType.CHART:
+      return { icon: 'PieChart', name: '图表', color: '#9c27b0' }
     default:
       return { icon: 'Document', name: '元素', color: '#909399' }
   }
@@ -57,6 +59,8 @@ function getElementPreview(element: PosterElement): string {
       return `${(element as any).rows}×${(element as any).cols}`
     case ElementType.IMAGE:
       return (element as any).src ? '已上传' : '未上传'
+    case ElementType.CHART:
+      return (element as any).option ? '已配置' : '未配置'
     default:
       return ''
   }

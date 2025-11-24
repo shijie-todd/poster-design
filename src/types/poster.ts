@@ -3,7 +3,8 @@ export enum ElementType {
   IMAGE = 'image',
   TEXT = 'text',
   TABLE = 'table',
-  RECTANGLE = 'rectangle'
+  RECTANGLE = 'rectangle',
+  CHART = 'chart'
 }
 
 // 位置接口
@@ -56,6 +57,7 @@ export interface TextStyles extends BaseStyles {
   textAlign?: 'left' | 'center' | 'right' | 'justify'
   lineHeight?: number
   fontFamily?: string
+  textDecoration?: 'none' | 'underline' | 'line-through' | 'overline' | 'underline line-through' | 'underline overline' | 'line-through overline' | 'underline line-through overline'
 }
 
 // 文本元素接口
@@ -96,14 +98,25 @@ export interface RectangleElement extends BaseElement {
   rotate?: number  // 旋转角度（度）
 }
 
+// ECharts 配置类型（使用 any 以支持所有 echarts 配置选项）
+export type EChartsOption = any
+
+// 图表元素接口
+export interface ChartElement extends BaseElement {
+  type: ElementType.CHART
+  option: EChartsOption  // ECharts 配置选项
+  seriesFunction?: string  // Series 函数代码（字符串形式），接收 data 参数，返回 series 数组
+}
+
 // 联合类型：所有元素类型
-export type PosterElement = ImageElement | TextElement | TableElement | RectangleElement
+export type PosterElement = ImageElement | TextElement | TableElement | RectangleElement | ChartElement
 
 // 画布配置接口
 export interface CanvasConfig {
   width: number
   height: number
   backgroundColor: string
+  defaultFontFamily?: string  // 全局默认字体
 }
 
 // 海报模板接口

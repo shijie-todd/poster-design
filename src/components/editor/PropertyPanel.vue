@@ -3,7 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { usePosterStore } from '../../composables/usePosterStore'
 import { ElementType } from '../../types/poster'
-import type { ImageElement, TextElement, TableElement } from '../../types/poster'
+import type { ImageElement, TextElement, TableElement, ChartElement } from '../../types/poster'
 
 const store = usePosterStore()
 const fileInputRef = ref<HTMLInputElement | null>(null)
@@ -23,6 +23,9 @@ const isTableElement = computed(() =>
 )
 const isRectangleElement = computed(() => 
   selectedElement.value?.type === ElementType.RECTANGLE
+)
+const isChartElement = computed(() => 
+  selectedElement.value?.type === ElementType.CHART
 )
 
 // 更新元素属性
@@ -254,6 +257,70 @@ function handleHeightChange(value: number) {
     updateProperty('size', { ...selectedElement.value!.size, height: value })
   }
 }
+
+// 处理图表配置输入
+function handleChartOptionInput(value: string) {
+  if (!selectedElement.value || selectedElement.value.type !== ElementType.CHART) {
+    return
+  }
+
+  try {
+    // 尝试解析 JSON
+    const option = JSON.parse(value)
+    // 更新配置
+    store.updateElement(selectedElement.value.id, {
+      option
+    } as any)
+  } catch (error) {
+    // JSON 格式错误时不更新，但也不显示错误（允许用户继续编辑）
+    // 只在失去焦点时验证
+  }
+}
+
+// 处理 Series 函数输入
+function handleSeriesFunctionInput(value: string) {
+  if (!selectedElement.value || selectedElement.value.type !== ElementType.CHART) {
+    return
+  }
+
+  // 直接更新函数代码字符串
+  store.updateElement(selectedElement.value.id, {
+    seriesFunction: value
+  } as any)
+}
+
+// 检查文本装饰是否启用
+function isTextDecorationEnabled(type: 'underline' | 'line-through' | 'overline', element: TextElement): boolean {
+  const decoration = element.styles.textDecoration || 'none'
+  return decoration.includes(type)
+}
+
+// 处理文本装饰变化
+function handleTextDecorationChange(
+  type: 'underline' | 'line-through' | 'overline',
+  enabled: boolean,
+  element: TextElement
+) {
+  const current = element.styles.textDecoration || 'none'
+  const decorations = current === 'none' ? [] : current.split(' ')
+  
+  if (enabled) {
+    // 添加装饰
+    if (!decorations.includes(type)) {
+      decorations.push(type)
+    }
+  } else {
+    // 移除装饰
+    const index = decorations.indexOf(type)
+    if (index > -1) {
+      decorations.splice(index, 1)
+    }
+  }
+  
+  // 组合新的装饰值
+  const newDecoration = decorations.length === 0 ? 'none' : decorations.join(' ')
+  updateProperty('styles.textDecoration', newDecoration)
+}
 </script>
 
 <template>
@@ -264,7 +331,7 @@ function handleHeightChange(value: number) {
     </div>
 
     <div v-else class="property-form">
-      <h3>{{ selectedElement.type === ElementType.IMAGE ? '图片' : selectedElement.type === ElementType.TEXT ? '文本' : selectedElement.type === ElementType.TABLE ? '表格' : '矩形' }}属性</h3>
+      <h3>{{ selectedElement.type === ElementType.IMAGE ? '图片' : selectedElement.type === ElementType.TEXT ? '文本' : selectedElement.type === ElementType.TABLE ? '表格' : selectedElement.type === ElementType.CHART ? '图表' : '矩形' }}属性</h3>
       
       <!-- 通用属性 -->
       <el-divider content-position="left">位置与尺寸</el-divider>
@@ -377,7 +444,7 @@ function handleHeightChange(value: number) {
         <el-form label-width="80px" size="small">
           <el-form-item label="字体">
             <el-select
-              :model-value="(selectedElement as TextElement).styles.fontFamily || 'Arial, sans-serif'"
+              :model-value="(selectedElement as TextElement).styles.fontFamily || 'inherit'"
               @change="(val) => updateProperty('styles.fontFamily', val)"
               style="width: 100%"
               filterable
@@ -385,6 +452,12 @@ function handleHeightChange(value: number) {
               default-first-option
               placeholder="选择或输入字体"
             >
+              <el-option label="继承（使用全局字体）" value="inherit">
+                <span style="color: #409eff;">
+                  <el-icon><Connection /></el-icon>
+                  继承（使用全局字体）
+                </span>
+              </el-option>
               <el-option label="系统默认" value="Arial, sans-serif" />
               <el-option label="微软雅黑" value="'Microsoft YaHei', sans-serif" />
               <el-option label="宋体" value="SimSun, serif" />
@@ -399,7 +472,12 @@ function handleHeightChange(value: number) {
               <el-option label="思源宋体" value="'Source Han Serif CN', serif" />
             </el-select>
             <div style="margin-top: 4px; font-size: 12px; color: #909399;">
-              可直接输入字体名称，如：Roboto、Open Sans 等
+              <span v-if="(selectedElement as TextElement).styles.fontFamily === 'inherit' || !(selectedElement as TextElement).styles.fontFamily">
+                当前使用全局字体：<strong>{{ store.canvasConfig.value.defaultFontFamily || 'Arial, sans-serif' }}</strong>
+              </span>
+              <span v-else>
+                可直接输入字体名称，如：Roboto、Open Sans 等
+              </span>
             </div>
           </el-form-item>
           
@@ -434,6 +512,29 @@ function handleHeightChange(value: number) {
               <el-option label="600" value="600" />
               <el-option label="700" value="700" />
             </el-select>
+          </el-form-item>
+          
+          <el-form-item label="文本装饰">
+            <div style="display: flex; gap: 16px;">
+              <el-checkbox
+                :model-value="isTextDecorationEnabled('underline', selectedElement as TextElement)"
+                @change="(val) => handleTextDecorationChange('underline', val, selectedElement as TextElement)"
+              >
+                下划线
+              </el-checkbox>
+              <el-checkbox
+                :model-value="isTextDecorationEnabled('line-through', selectedElement as TextElement)"
+                @change="(val) => handleTextDecorationChange('line-through', val, selectedElement as TextElement)"
+              >
+                删除线
+              </el-checkbox>
+              <el-checkbox
+                :model-value="isTextDecorationEnabled('overline', selectedElement as TextElement)"
+                @change="(val) => handleTextDecorationChange('overline', val, selectedElement as TextElement)"
+              >
+                上划线
+              </el-checkbox>
+            </div>
           </el-form-item>
           
           <el-form-item label="对齐">
@@ -614,6 +715,66 @@ function handleHeightChange(value: number) {
           <el-form-item label="说明">
             <div style="font-size: 12px; color: #909399; line-height: 1.5;">
               矩形元素的宽高可以在上方的"位置与尺寸"中设置。
+            </div>
+          </el-form-item>
+        </el-form>
+      </template>
+
+      <!-- 图表特有属性 -->
+      <template v-if="isChartElement">
+        <el-divider content-position="left">图表设置</el-divider>
+        <el-form label-width="80px" size="small">
+          <el-form-item label="ECharts 配置">
+            <el-input
+              :model-value="JSON.stringify((selectedElement as ChartElement).option || {}, null, 2)"
+              @input="handleChartOptionInput"
+              type="textarea"
+              :rows="15"
+              placeholder="请输入 ECharts 配置（JSON 格式）"
+              style="font-family: 'Courier New', monospace; font-size: 12px;"
+            />
+            <div style="margin-top: 4px; font-size: 12px; color: #909399; line-height: 1.5;">
+              <p>支持所有 ECharts 配置选项，请参考 <a href="https://echarts.apache.org/zh/option.html" target="_blank" style="color: #409eff;">ECharts 官方文档</a></p>
+              <p style="margin-top: 4px;">示例配置：</p>
+              <pre style="background: #f5f7fa; padding: 8px; border-radius: 4px; font-size: 11px; overflow-x: auto; margin-top: 4px;">{
+  "title": { "text": "示例图表" },
+  "xAxis": { "data": ["Mon", "Tue", "Wed"] },
+  "yAxis": {},
+  "series": [{
+    "type": "bar",
+    "data": [120, 200, 150]
+  }]
+}</pre>
+            </div>
+          </el-form-item>
+          
+          <el-form-item label="Series 函数">
+            <el-input
+              :model-value="(selectedElement as ChartElement).seriesFunction || ''"
+              @input="handleSeriesFunctionInput"
+              type="textarea"
+              :rows="12"
+              placeholder="请输入函数代码，函数接收 data 参数，返回 series 数组"
+              style="font-family: 'Courier New', monospace; font-size: 12px;"
+            />
+            <div style="margin-top: 4px; font-size: 12px; color: #909399; line-height: 1.5;">
+              <p>输入一个函数代码，函数接收 <code>data</code> 参数（来自 PosterEditor 的 props.data），返回 ECharts series 数组。</p>
+              <p style="margin-top: 4px;">示例代码：</p>
+              <pre style="background: #f5f7fa; padding: 8px; border-radius: 4px; font-size: 11px; overflow-x: auto; margin-top: 4px;">function(data) {
+  return [{
+    name: '销量',
+    type: 'bar',
+    data: data.sales || [120, 200, 150, 80, 70, 110, 130]
+  }, {
+    name: '利润',
+    type: 'line',
+    data: data.profit || [20, 30, 25, 15, 12, 18, 22]
+  }]
+}</pre>
+              <p style="margin-top: 8px; color: #e6a23c;">
+                <el-icon><Warning /></el-icon>
+                注意：如果同时配置了 ECharts 配置中的 series 和此函数，函数返回的 series 会覆盖配置中的 series。
+              </p>
             </div>
           </el-form-item>
         </el-form>

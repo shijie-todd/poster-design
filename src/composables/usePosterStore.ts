@@ -12,7 +12,8 @@ import type {
 const canvasConfig = ref<CanvasConfig>({
   width: 800,
   height: 1200,
-  backgroundColor: '#ffffff'
+  backgroundColor: '#ffffff',
+  defaultFontFamily: 'Arial, sans-serif'
 })
 
 const elements = ref<PosterElement[]>([])

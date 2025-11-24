@@ -40,7 +40,8 @@ function addText() {
       color: '#000000',
       fontWeight: 'normal',
       textAlign: 'left',
-      lineHeight: 1.5
+      lineHeight: 1.5,
+      fontFamily: 'inherit'  // 默认继承全局字体
     },
     content: '请输入文本内容'
   })
@@ -93,6 +94,35 @@ function addRectangle() {
     rotate: 0
   })
   ElMessage.success('已添加矩形元素')
+}
+
+// 添加图表元素
+function addChart() {
+  store.addElement({
+    type: ElementType.CHART,
+    position: { x: 100, y: 100 },
+    size: { width: 400, height: 300 },
+    zIndex: store.elements.value.length,
+    styles: {},
+    option: {
+      title: {
+        text: '示例图表'
+      },
+      tooltip: {},
+      xAxis: {
+        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      },
+      yAxis: {},
+      series: [
+        {
+          name: '销量',
+          type: 'bar',
+          data: [120, 200, 150, 80, 70, 110, 130]
+        }
+      ]
+    }
+  })
+  ElMessage.success('已添加图表元素')
 }
 
 // 删除选中元素
@@ -200,6 +230,10 @@ function handleRedo() {
         <el-button type="primary" @click="addRectangle">
           <el-icon><Box /></el-icon>
           矩形
+        </el-button>
+        <el-button type="primary" @click="addChart">
+          <el-icon><PieChart /></el-icon>
+          图表
         </el-button>
       </el-button-group>
     </div>

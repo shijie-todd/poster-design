@@ -18,12 +18,14 @@ const presets = [
 const tempWidth = ref(store.canvasConfig.value.width)
 const tempHeight = ref(store.canvasConfig.value.height)
 const tempBgColor = ref(store.canvasConfig.value.backgroundColor)
+const tempDefaultFontFamily = ref(store.canvasConfig.value.defaultFontFamily || 'Arial, sans-serif')
 
 // 监听store变化，同步到临时值
 watch(() => store.canvasConfig.value, (config) => {
   tempWidth.value = config.width
   tempHeight.value = config.height
   tempBgColor.value = config.backgroundColor
+  tempDefaultFontFamily.value = config.defaultFontFamily || 'Arial, sans-serif'
 }, { deep: true })
 
 // 应用尺寸更改
@@ -38,6 +40,13 @@ function applySize() {
 function applyBackgroundColor() {
   store.updateCanvasConfig({
     backgroundColor: tempBgColor.value
+  })
+}
+
+// 应用全局字体
+function applyDefaultFontFamily() {
+  store.updateCanvasConfig({
+    defaultFontFamily: tempDefaultFontFamily.value
   })
 }
 
@@ -157,6 +166,41 @@ function swapDimensions() {
           >
             <template #prepend>#</template>
           </el-input>
+        </div>
+      </div>
+
+      <!-- 全局字体 -->
+      <div class="setting-section">
+        <div class="section-title">
+          <el-icon><FontSize /></el-icon>
+          <span>全局字体</span>
+        </div>
+        
+        <el-select
+          v-model="tempDefaultFontFamily"
+          @change="applyDefaultFontFamily"
+          filterable
+          allow-create
+          default-first-option
+          placeholder="选择或输入字体"
+          size="small"
+          style="width: 100%"
+        >
+          <el-option label="系统默认" value="Arial, sans-serif" />
+          <el-option label="微软雅黑" value="'Microsoft YaHei', sans-serif" />
+          <el-option label="宋体" value="SimSun, serif" />
+          <el-option label="黑体" value="SimHei, sans-serif" />
+          <el-option label="楷体" value="KaiTi, serif" />
+          <el-option label="Arial" value="Arial, sans-serif" />
+          <el-option label="Times New Roman" value="'Times New Roman', serif" />
+          <el-option label="Courier New" value="'Courier New', monospace" />
+          <el-option label="Georgia" value="Georgia, serif" />
+          <el-option label="Verdana" value="Verdana, sans-serif" />
+          <el-option label="思源黑体" value="'Source Han Sans CN', sans-serif" />
+          <el-option label="思源宋体" value="'Source Han Serif CN', serif" />
+        </el-select>
+        <div style="margin-top: 4px; font-size: 12px; color: #909399;">
+          文本元素可选择"继承"来使用此全局字体
         </div>
       </div>
 
