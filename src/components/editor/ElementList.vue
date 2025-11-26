@@ -60,7 +60,7 @@ function getElementPreview(element: PosterElement): string {
     case ElementType.IMAGE:
       return (element as any).src ? '已上传' : '未上传'
     case ElementType.CHART:
-      return (element as any).option ? '已配置' : '未配置'
+      return (element as any).optionFunction ? '已配置' : '未配置'
     default:
       return ''
   }

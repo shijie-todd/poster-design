@@ -15,49 +15,47 @@ const props = withDefaults(defineProps<Props>(), {
 const chartContainerRef = ref<HTMLDivElement | null>(null)
 let chartInstance: echarts.ECharts | null = null
 
-// 执行 series 函数
-function executeSeriesFunction(): any[] | null {
-  if (!props.element.seriesFunction || !props.element.seriesFunction.trim()) {
+// 执行配置函数
+function executeOptionFunction(): any {
+  if (!props.element.optionFunction || !props.element.optionFunction.trim()) {
     return null
   }
 
   try {
-    const code = props.element.seriesFunction.trim()
+    const code = props.element.optionFunction.trim()
     
     // 使用 Function 构造函数执行函数代码
     // 用户输入的代码应该是一个完整的函数，例如：
-    // function(data) { return [...] }
-    // 或 (data) => { return [...] }
+    // function(data) { return {...} }
+    // 或 (data) => { return {...} }
     const func = new Function('data', `
       return (${code})(data);
     `) as (data: Record<string, any>) => any
     
     const result = func(props.data)
     
-    // 确保返回的是数组
-    if (Array.isArray(result)) {
+    // 确保返回的是对象
+    if (result && typeof result === 'object') {
       return result
     } else {
-      console.warn('Series 函数应返回数组，但返回了:', result)
+      console.warn('配置函数应返回对象，但返回了:', result)
       return null
     }
   } catch (error) {
-    console.error('执行 Series 函数时出错:', error)
+    console.error('执行配置函数时出错:', error)
     return null
   }
 }
 
-// 合并 option 和 series
+// 计算最终的配置
 const mergedOption = computed(() => {
-  const option = props.element.option ? { ...props.element.option } : {}
-  
-  // 如果存在 seriesFunction，执行它并合并到 option
-  const seriesFromFunction = executeSeriesFunction()
-  if (seriesFromFunction) {
-    option.series = seriesFromFunction
+  // 如果存在 optionFunction，执行它
+  const optionFromFunction = executeOptionFunction()
+  if (optionFromFunction) {
+    return optionFromFunction
   }
   
-  return option
+  return null
 })
 
 // 初始化图表
@@ -92,17 +90,12 @@ function resizeChart() {
   }
 }
 
-// 监听配置变化
-watch(() => props.element.option, () => {
-  updateChart()
-}, { deep: true })
-
-// 监听 seriesFunction 变化
-watch(() => props.element.seriesFunction, () => {
+// 监听配置函数变化
+watch(() => props.element.optionFunction, () => {
   updateChart()
 })
 
-// 监听 data 变化（series 函数可能依赖 data）
+// 监听 data 变化（配置函数可能依赖 data）
 watch(() => props.data, () => {
   updateChart()
 }, { deep: true })

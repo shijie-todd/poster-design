@@ -104,8 +104,7 @@ export type EChartsOption = any
 // 图表元素接口
 export interface ChartElement extends BaseElement {
   type: ElementType.CHART
-  option: EChartsOption  // ECharts 配置选项
-  seriesFunction?: string  // Series 函数代码（字符串形式），接收 data 参数，返回 series 数组
+  optionFunction?: string  // ECharts 配置函数代码（字符串形式），接收 data 参数，返回 ECharts 配置对象
 }
 
 // 联合类型：所有元素类型

@@ -258,34 +258,15 @@ function handleHeightChange(value: number) {
   }
 }
 
-// 处理图表配置输入
-function handleChartOptionInput(value: string) {
-  if (!selectedElement.value || selectedElement.value.type !== ElementType.CHART) {
-    return
-  }
-
-  try {
-    // 尝试解析 JSON
-    const option = JSON.parse(value)
-    // 更新配置
-    store.updateElement(selectedElement.value.id, {
-      option
-    } as any)
-  } catch (error) {
-    // JSON 格式错误时不更新，但也不显示错误（允许用户继续编辑）
-    // 只在失去焦点时验证
-  }
-}
-
-// 处理 Series 函数输入
-function handleSeriesFunctionInput(value: string) {
+// 处理图表配置函数输入
+function handleChartOptionFunctionInput(value: string) {
   if (!selectedElement.value || selectedElement.value.type !== ElementType.CHART) {
     return
   }
 
   // 直接更新函数代码字符串
   store.updateElement(selectedElement.value.id, {
-    seriesFunction: value
+    optionFunction: value
   } as any)
 }
 
@@ -724,56 +705,37 @@ function handleTextDecorationChange(
       <template v-if="isChartElement">
         <el-divider content-position="left">图表设置</el-divider>
         <el-form label-width="80px" size="small">
-          <el-form-item label="ECharts 配置">
+          <el-form-item label="ECharts 配置函数">
             <el-input
-              :model-value="JSON.stringify((selectedElement as ChartElement).option || {}, null, 2)"
-              @input="handleChartOptionInput"
+              :model-value="(selectedElement as ChartElement).optionFunction || ''"
+              @input="handleChartOptionFunctionInput"
               type="textarea"
-              :rows="15"
-              placeholder="请输入 ECharts 配置（JSON 格式）"
+              :rows="18"
+              placeholder="请输入函数代码，函数接收 data 参数，返回 ECharts 配置对象"
               style="font-family: 'Courier New', monospace; font-size: 12px;"
             />
             <div style="margin-top: 4px; font-size: 12px; color: #909399; line-height: 1.5;">
-              <p>支持所有 ECharts 配置选项，请参考 <a href="https://echarts.apache.org/zh/option.html" target="_blank" style="color: #409eff;">ECharts 官方文档</a></p>
-              <p style="margin-top: 4px;">示例配置：</p>
-              <pre style="background: #f5f7fa; padding: 8px; border-radius: 4px; font-size: 11px; overflow-x: auto; margin-top: 4px;">{
-  "title": { "text": "示例图表" },
-  "xAxis": { "data": ["Mon", "Tue", "Wed"] },
-  "yAxis": {},
-  "series": [{
-    "type": "bar",
-    "data": [120, 200, 150]
-  }]
-}</pre>
-            </div>
-          </el-form-item>
-          
-          <el-form-item label="Series 函数">
-            <el-input
-              :model-value="(selectedElement as ChartElement).seriesFunction || ''"
-              @input="handleSeriesFunctionInput"
-              type="textarea"
-              :rows="12"
-              placeholder="请输入函数代码，函数接收 data 参数，返回 series 数组"
-              style="font-family: 'Courier New', monospace; font-size: 12px;"
-            />
-            <div style="margin-top: 4px; font-size: 12px; color: #909399; line-height: 1.5;">
-              <p>输入一个函数代码，函数接收 <code>data</code> 参数（来自 PosterEditor 的 props.data），返回 ECharts series 数组。</p>
+              <p>输入一个函数代码，函数接收 <code>data</code> 参数（来自 PosterEditor 的 props.data），返回完整的 ECharts 配置对象。</p>
               <p style="margin-top: 4px;">示例代码：</p>
               <pre style="background: #f5f7fa; padding: 8px; border-radius: 4px; font-size: 11px; overflow-x: auto; margin-top: 4px;">function(data) {
-  return [{
-    name: '销量',
-    type: 'bar',
-    data: data.sales || [120, 200, 150, 80, 70, 110, 130]
-  }, {
-    name: '利润',
-    type: 'line',
-    data: data.profit || [20, 30, 25, 15, 12, 18, 22]
-  }]
+  return {
+    title: {
+      text: '示例图表'
+    },
+    tooltip: {},
+    xAxis: {
+      data: data.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    },
+    yAxis: {},
+    series: [{
+      name: '销量',
+      type: 'bar',
+      data: data.sales || [120, 200, 150, 80, 70, 110, 130]
+    }]
+  }
 }</pre>
-              <p style="margin-top: 8px; color: #e6a23c;">
-                <el-icon><Warning /></el-icon>
-                注意：如果同时配置了 ECharts 配置中的 series 和此函数，函数返回的 series 会覆盖配置中的 series。
+              <p style="margin-top: 8px;">
+                请参考 <a href="https://echarts.apache.org/zh/option.html" target="_blank" style="color: #409eff;">ECharts 官方文档</a> 了解所有配置选项。
               </p>
             </div>
           </el-form-item>

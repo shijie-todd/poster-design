@@ -104,23 +104,23 @@ function addChart() {
     size: { width: 400, height: 300 },
     zIndex: store.elements.value.length,
     styles: {},
-    option: {
-      title: {
-        text: '示例图表'
-      },
-      tooltip: {},
-      xAxis: {
-        data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-      },
-      yAxis: {},
-      series: [
-        {
-          name: '销量',
-          type: 'bar',
-          data: [120, 200, 150, 80, 70, 110, 130]
-        }
-      ]
-    }
+    optionFunction: `function(data) {
+  return {
+    title: {
+      text: '示例图表'
+    },
+    tooltip: {},
+    xAxis: {
+      data: data.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+    },
+    yAxis: {},
+    series: [{
+      name: '销量',
+      type: 'bar',
+      data: data.sales || [120, 200, 150, 80, 70, 110, 130]
+    }]
+  }
+}`
   })
   ElMessage.success('已添加图表元素')
 }
